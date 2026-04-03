@@ -19,8 +19,11 @@ const App = () => {
   const reconnectTimeout = useRef(null);
 
   const connectWebSocket = () => {
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
+    const rawBackendUrl = import.meta.env.VITE_BACKEND_URL || window.location.host;
+    const cleanHost = rawBackendUrl.replace(/^https?:\/\//, '').replace(/^wss?:\/\//, '');
+    const protocol = cleanHost.includes('localhost') ? 'ws:' : 'wss:';
+    
+    const ws = new WebSocket(`${protocol}//${cleanHost}/ws`);
 
     ws.onopen = () => {
       console.log('✅ Connected to Backend');
